@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="fr" style="height: auto; min-height: 100%;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Fullstack & Cybersécurité - Expert Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        
+        /* Loading Screen Styles */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #000000, #0a0a14, #000000);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        #loading-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        /* Cercles animés en arrière-plan */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.5; }
+            100% { transform: scale(0.8); opacity: 1; }
+        }
+        
+        .loading-ring {
+            position: absolute;
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            border-radius: 50%;
+            animation: pulse-ring 3s ease-in-out infinite;
+        }
+        
+        .loading-ring:nth-child(1) {
+            width: 150px;
+            height: 150px;
+            animation-delay: 0s;
+        }
+        
+        .loading-ring:nth-child(2) {
+            width: 250px;
+            height: 250px;
+            animation-delay: 0.5s;
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+        
+        .loading-ring:nth-child(3) {
+            width: 350px;
+            height: 350px;
+            animation-delay: 1s;
+            border-color: rgba(180, 0, 255, 0.3);
+        }
+        
+        /* Logo central tournant */
+        @keyframes rotate-logo {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.1); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        
+        .loading-logo {
+            width: 120px;
+            height: 120px;
+            border: 4px solid transparent;
+            border-top-color: #00ff88;
+            border-right-color: #00d4ff;
+            border-bottom-color: #b400ff;
+            border-left-color: #00ff88;
+            border-radius: 50%;
+            animation: rotate-logo 2s ease-in-out infinite;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .loading-logo::before {
+            content: '';
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            border: 3px solid transparent;
+            border-top-color: #b400ff;
+            border-right-color: #00ff88;
+            border-bottom-color: #00d4ff;
+            border-left-color: #b400ff;
+            border-radius: 50%;
+            animation: rotate-logo 1.5s ease-in-out infinite reverse;
+        }
+        
+        .loading-logo::after {
+            content: '';
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 2px solid transparent;
+            border-top-color: #00d4ff;
+            border-right-color: #b400ff;
+            border-bottom-color: #00ff88;
+            border-left-color: #00d4ff;
+            border-radius: 50%;
+            animation: rotate-logo 1s linear infinite;
+        }
+        
+        /* Texte de chargement avec effet de typing */
+        @keyframes typing-dots {
+            0%, 20% { content: 'CHARGEMENT'; }
+            40% { content: 'CHARGEMENT.'; }
+            60% { content: 'CHARGEMENT..'; }
+            80%, 100% { content: 'CHARGEMENT...'; }
+        }
+        
+        .loading-text::after {
+            content: 'CHARGEMENT';
+            animation: typing-dots 2s infinite;
+        }
+        
+        /* Particules cyberpunk flottantes */
+        @keyframes float-particle {
+            0% { 
+                transform: translate(0, 0) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% { 
+                transform: translate(var(--x), var(--y)) scale(0);
+                opacity: 0;
+            }
+        }
+        
+        .loading-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #00ff88;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88;
+            animation: float-particle 4s infinite;
+        }
+        
+        /* Barre de progression */
+        @keyframes progress-bar {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        
+        .loading-progress-bar {
+            width: 300px;
+            height: 4px;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 40px;
+        }
+        
+        .loading-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00d4ff, #b400ff);
+            box-shadow: 0 0 20px #00ff88, 0 0 40px #00d4ff;
+            animation: progress-bar 2.5s ease-in-out forwards;
+        }
+        
+        /* Effet de scan holographique */
+        @keyframes holo-scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        
+        .loading-scan {
+            position: absolute;
+            width: 100%;
+            height: 80px;
+            background: linear-gradient(
+                transparent,
+                rgba(0, 255, 136, 0.3) 45%,
+                rgba(0, 255, 136, 0.6) 50%,
+                rgba(0, 255, 136, 0.3) 55%,
+                transparent
+            );
+            animation: holo-scan 3s linear infinite;
+            pointer-events: none;
+        }
+        
+        /* Grille cyberpunk en fond */
+        .loading-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 136, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 136, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.3;
+            animation: pulse-ring 4s ease-in-out infinite;
+        }
+        
+        @keyframes matrix-fall {
+            0% { transform: translateY(-100%); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0; }
+        }
+        
+        .matrix-code {
+            animation: matrix-fall linear infinite;
+            color: #00ff88;
+            text-shadow: 0 0 10px #00ff88;
+            font-family: 'Courier New', monospace;
+        }
+        
+        @keyframes glitch-anim {
+            0% { clip-path: inset(40% 0 61% 0); transform: translate(0); }
+            20% { clip-path: inset(92% 0 1% 0); transform: translate(-2px, 2px); }
+            40% { clip-path: inset(43% 0 1% 0); transform: translate(2px, -2px); }
+            60% { clip-path: inset(25% 0 58% 0); transform: translate(-2px, 2px); }
+            80% { clip-path: inset(54% 0 7% 0); transform: translate(2px, -2px); }
+            100% { clip-path: inset(58% 0 43% 0); transform: translate(0); }
+        }
+        
+        .glitch-effect {
+            position: relative;
+        }
+        
+        .glitch-effect::before,
+        .glitch-effect::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .glitch-effect::before {
+            animation: glitch-anim 2s infinite linear alternate-reverse;
+            color: #00ffff;
+            z-index: -1;
+        }
+        
+        .glitch-effect::after {
+            animation: glitch-anim 3s infinite linear alternate;
+            color: #ff00ff;
+            z-index: -2;
+        }
+        
+        @keyframes neon-pulse {
+            0%, 100% { 
+                box-shadow: 0 0 20px rgba(0, 255, 136, 0.5),
+                            0 0 40px rgba(0, 255, 136, 0.3),
+                            inset 0 0 20px rgba(0, 255, 136, 0.2);
+            }
+            50% { 
+                box-shadow: 0 0 30px rgba(0, 255, 136, 0.8),
+                            0 0 60px rgba(0, 255, 136, 0.5),
+                            inset 0 0 30px rgba(0, 255, 136, 0.3);
+            }
+        }
+        
+        .neon-glow {
+            animation: neon-pulse 2s infinite;
+        }
+        
+        @keyframes float-3d {
+            0%, 100% { transform: translateY(0px) rotateX(0deg); }
+            50% { transform: translateY(-20px) rotateX(5deg); }
+        }
+        
+        .float-3d {
+            animation: float-3d 4s ease-in-out infinite;
+            transform-style: preserve-3d;
+        }
+        
+        @keyframes scan-line {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        
+        .scanline {
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(transparent, rgba(0, 255, 136, 0.8), transparent);
+            animation: scan-line 6s linear infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes particle-drift {
+            0% { transform: translate(0, 0) scale(1); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+        
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: particle-drift 8s infinite;
+            box-shadow: 0 0 10px #00ff88;
+        }
+        
+        .gradient-cyber {
+            background: linear-gradient(135deg, #00ff88, #00d4ff, #b400ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .cyber-card {
+            background: linear-gradient(135deg, rgba(10, 10, 20, 0.95), rgba(20, 20, 40, 0.95));
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cyber-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        
+        .cyber-card:hover::before {
+            opacity: 1;
+        }
+        
+        .cyber-card:hover {
+            border-color: rgba(0, 255, 136, 0.8);
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.3),
+                        0 0 80px rgba(0, 212, 255, 0.2);
+            transform: translateY(-10px) scale(1.02);
+        }
+        
+        @keyframes code-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .code-animation {
+            animation: code-scroll 20s linear infinite;
+        }
+        
+        .skill-bar {
+            height: 6px;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .skill-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00d4ff, #b400ff);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.6);
+            transition: width 2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .skill-progress::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 20px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5));
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .neon-button {
+            position: relative;
+            background: transparent;
+            border: 2px solid #00ff88;
+            color: #00ff88;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .neon-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: #00ff88;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+        
+        .neon-button:hover::before {
+            width: 300%;
+            height: 300%;
+        }
+        
+        .neon-button:hover {
+            color: #000;
+            box-shadow: 0 0 30px #00ff88, 0 0 60px #00ff88;
+        }
+        
+        .neon-button span {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hex-grid {
+            background-image: 
+                linear-gradient(30deg, rgba(0, 255, 136, 0.03) 12%, transparent 12.5%, transparent 87%, rgba(0, 255, 136, 0.03) 87.5%),
+                linear-gradient(150deg, rgba(0, 255, 136, 0.03) 12%, transparent 12.5%, transparent 87%, rgba(0, 255, 136, 0.03) 87.5%),
+                linear-gradient(30deg, rgba(0, 255, 136, 0.03) 12%, transparent 12.5%, transparent 87%, rgba(0, 255, 136, 0.03) 87.5%),
+                linear-gradient(150deg, rgba(0, 255, 136, 0.03) 12%, transparent 12.5%, transparent 87%, rgba(0, 255, 136, 0.03) 87.5%);
+            background-size: 80px 140px;
+            background-position: 0 0, 0 0, 40px 70px, 40px 70px;
+        }
+        
+        .hud-border {
+            position: relative;
+            border: 2px solid transparent;
+            background: linear-gradient(#0a0a14, #0a0a14) padding-box,
+                        linear-gradient(135deg, #00ff88, #00d4ff, #b400ff) border-box;
+        }
+        
+        @keyframes timeline-pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 136, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(0, 255, 136, 0.8); }
+        }
+        
+        .timeline-dot {
+            animation: timeline-pulse 2s infinite;
+        }
+        
+        /* Animations slide-in pour timeline */
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .timeline-item {
+            opacity: 0;
+        }
+        
+        .timeline-item.slide-left {
+            animation: slideInLeft 0.8s ease forwards;
+        }
+        
+        .timeline-item.slide-right {
+            animation: slideInRight 0.8s ease forwards;
+        }
+        
+        .project-preview {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+        
+        .project-preview::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 30%, rgba(0, 255, 136, 0.3) 50%, transparent 70%);
+            transform: rotate(45deg);
+            transition: all 0.6s;
+        }
+        
+        .project-preview:hover::after {
+            left: 100%;
+        }
+        
+        @keyframes hover-3d {
+            0% { transform: perspective(1000px) rotateX(0deg) rotateY(0deg); }
+            100% { transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)); }
+        }
+        
+        .card-3d {
+            transition: transform 0.3s ease;
+            transform-style: preserve-3d;
+        }
+        
+        .card-3d:hover {
+            transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.05);
+        }
+        
+        /* ===== NOUVELLES ANIMATIONS SPECTACULAIRES ===== */
+        
+        /* Curseur personnalisé cyberpunk */
+        * {
+            cursor: none !important;
+        }
+        
+        #custom-cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #00ff88;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: all 0.1s ease;
+            mix-blend-mode: difference;
+        }
+        
+        #cursor-trail {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.15s ease;
+            box-shadow: 0 0 20px #00ff88;
+        }
+        
+        /* Animation typewriter */
+        @keyframes typewriter {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+        
+        .typewriter {
+            overflow: hidden;
+            border-right: 3px solid #00ff88;
+            white-space: nowrap;
+            animation: typewriter 3.5s steps(40) 1s 1 normal both,
+                       blink 0.75s step-end infinite;
+        }
+        
+        /* Effet holographique */
+        @keyframes holographic {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .holographic {
+            background: linear-gradient(45deg, 
+                #00ff88 0%, 
+                #00d4ff 25%, 
+                #b400ff 50%, 
+                #ff0080 75%, 
+                #00ff88 100%
+            );
+            background-size: 400% 400%;
+            animation: holographic 3s ease infinite;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Effet de révélation au scroll */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .reveal {
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards;
+        }
+        
+        /* Effet de parallaxe */
+        .parallax {
+            transition: transform 0.1s ease-out;
+        }
+        
+        /* Grille animée */
+        @keyframes grid-pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+        
+        .animated-grid {
+            background-image: 
+                linear-gradient(rgba(0, 255, 136, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 136, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: grid-pulse 4s ease-in-out infinite;
+        }
+        
+        /* Effet de vague */
+        @keyframes wave {
+            0% { transform: translateX(-100%) translateY(0); }
+            50% { transform: translateX(50%) translateY(-20px); }
+            100% { transform: translateX(100%) translateY(0); }
+        }
+        
+        .wave-effect {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.2) 0%, transparent 70%);
+            animation: wave 8s ease-in-out infinite;
+        }
+        
+        /* Particules flottantes */
+        @keyframes float-particles {
+            0%, 100% { 
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0.3;
+            }
+            25% { 
+                transform: translateY(-30px) translateX(10px) rotate(90deg);
+                opacity: 0.7;
+            }
+            50% { 
+                transform: translateY(-50px) translateX(-10px) rotate(180deg);
+                opacity: 1;
+            }
+            75% { 
+                transform: translateY(-30px) translateX(10px) rotate(270deg);
+                opacity: 0.7;
+            }
+        }
+        
+        .floating-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #00ff88;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #00ff88;
+            animation: float-particles 12s ease-in-out infinite;
+            pointer-events: none;
+        }
+        
+        /* Effet de brillance sur hover */
+        @keyframes shine {
+            0% { left: -100%; }
+            20%, 100% { left: 100%; }
+        }
+        
+        .shine-effect {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .shine-effect::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.3), 
+                transparent
+            );
+            transform: skewX(-25deg);
+        }
+        
+        .shine-effect:hover::after {
+            animation: shine 0.75s;
+        }
+        
+        /* Pulsation de bordure néon */
+        @keyframes neon-border {
+            0%, 100% {
+                box-shadow: 
+                    0 0 5px #00ff88,
+                    0 0 10px #00ff88,
+                    0 0 20px #00ff88,
+                    0 0 40px #00d4ff,
+                    inset 0 0 10px rgba(0, 255, 136, 0.2);
+            }
+            50% {
+                box-shadow: 
+                    0 0 10px #00ff88,
+                    0 0 20px #00ff88,
+                    0 0 40px #00ff88,
+                    0 0 80px #00d4ff,
+                    0 0 100px #b400ff,
+                    inset 0 0 20px rgba(0, 255, 136, 0.4);
+            }
+        }
+        
+        .neon-border-pulse {
+            animation: neon-border 2s ease-in-out infinite;
+        }
+        
+        /* Effet de distorsion */
+        @keyframes distortion {
+            0%, 100% { 
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            }
+            25% { 
+                clip-path: polygon(0 2%, 100% 0, 100% 98%, 0 100%);
+            }
+            50% { 
+                clip-path: polygon(0 0, 100% 2%, 100% 100%, 0 98%);
+            }
+            75% { 
+                clip-path: polygon(0 0, 98% 0, 100% 100%, 2% 100%);
+            }
+        }
+        
+        .cyber-distortion:hover {
+            animation: distortion 0.3s ease-in-out;
+        }
+        
+        /* Rotation 3D spectaculaire */
+        @keyframes rotate-3d {
+            0% { transform: perspective(1000px) rotateY(0deg); }
+            100% { transform: perspective(1000px) rotateY(360deg); }
+        }
+        
+        .rotate-3d-hover:hover {
+            animation: rotate-3d 1s ease-in-out;
+        }
+        
+        /* Effet de morphing */
+        @keyframes morph {
+            0%, 100% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+            25% { border-radius: 58% 42% 75% 25% / 76% 46% 54% 24%; }
+            50% { border-radius: 50% 50% 33% 67% / 55% 27% 73% 45%; }
+            75% { border-radius: 33% 67% 58% 42% / 63% 68% 32% 37%; }
+        }
+        
+        .morphing-blob {
+            animation: morph 8s ease-in-out infinite;
+        }
+        
+        /* Texte qui glisse */
+        @keyframes slide-text {
+            0% { transform: translateX(-100%); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateX(100%); opacity: 0; }
+        }
+        
+        .sliding-text {
+            animation: slide-text 15s linear infinite;
+        }
+        
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Background animé dynamique */
+        @keyframes bg-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .animated-bg {
+            background: linear-gradient(
+                -45deg, 
+                #030712, 
+                #000000, 
+                #111827, 
+                #0a0a14
+            );
+            background-size: 400% 400%;
+            animation: bg-shift 15s ease infinite;
+        }
+        
+        /* Menu Mobile Styles */
+        .mobile-menu {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-menu {
+                display: none;
+                position: fixed;
+                top: 70px;
+                left: 0;
+                right: 0;
+                background: rgba(0, 0, 0, 0.98);
+                backdrop-filter: blur(20px);
+                border-top: 1px solid rgba(0, 255, 136, 0.2);
+                padding: 1rem 0;
+                z-index: 40;
+                max-height: calc(100vh - 70px);
+                overflow-y: auto;
+            }
+            
+            .mobile-menu.active {
+                display: block;
+                animation: slideDown 0.3s ease-out;
+            }
+            
+            @keyframes slideDown {
+                from {
+                    opacity: 0;
+                    transform: translateY(-20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        }
+        
+        /* Burger menu icon */
+        .burger-line {
+            width: 25px;
+            height: 3px;
+            background: #00ff88;
+            margin: 5px 0;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+        
+        .burger-active .burger-line:nth-child(1) {
+            transform: rotate(-45deg) translate(-5px, 6px);
+        }
+        
+        .burger-active .burger-line:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .burger-active .burger-line:nth-child(3) {
+            transform: rotate(45deg) translate(-5px, -6px);
+        }
+    </style>
+</head>
+<body style="height: auto; min-height: 100%;" class="animated-bg text-gray-100 overflow-x-hidden">
+
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <!-- Grille cyberpunk en fond -->
+        <div class="loading-grid"></div>
+        
+        <!-- Scan holographique -->
+        <div class="loading-scan"></div>
+        
+        <!-- Cercles animés -->
+        <div class="loading-ring"></div>
+        <div class="loading-ring"></div>
+        <div class="loading-ring"></div>
+        
+        <!-- Particules flottantes -->
+        <div class="loading-particle" style="--x: 100px; --y: -200px; top: 20%; left: 10%; animation-delay: 0s;"></div>
+        <div class="loading-particle" style="--x: -150px; --y: 250px; top: 40%; left: 80%; animation-delay: 0.5s;"></div>
+        <div class="loading-particle" style="--x: 200px; --y: -150px; top: 60%; left: 20%; animation-delay: 1s;"></div>
+        <div class="loading-particle" style="--x: -100px; --y: 200px; top: 30%; left: 70%; animation-delay: 1.5s;"></div>
+        <div class="loading-particle" style="--x: 150px; --y: -250px; top: 70%; left: 50%; animation-delay: 2s;"></div>
+        <div class="loading-particle" style="--x: -200px; --y: 150px; top: 50%; left: 30%; animation-delay: 2.5s;"></div>
+        <div class="loading-particle" style="--x: 120px; --y: -180px; top: 80%; left: 60%; animation-delay: 3s;"></div>
+        <div class="loading-particle" style="--x: -180px; --y: 220px; top: 25%; left: 85%; animation-delay: 3.5s;"></div>
+        
+        <!-- Contenu central -->
+        <div class="relative z-10 flex flex-col items-center">
+            <!-- Logo animé -->
+            <div class="loading-logo">
+                <i class="fas fa-terminal text-green-400 text-3xl absolute z-20" style="animation: neon-pulse 2s infinite;"></i>
+            </div>
+            
+            <!-- Texte de chargement -->
+            <div class="mt-8 font-orbitron text-2xl font-bold text-green-400 loading-text tracking-wider"></div>
+            
+            <!-- Barre de progression -->
+            <div class="loading-progress-bar">
+                <div class="loading-progress-fill"></div>
+            </div>
+            
+            <!-- Texte supplémentaire -->
+            <div class="mt-6 text-gray-500 font-mono text-sm">
+                <span class="inline-block" style="animation: neon-pulse 1.5s infinite;">INITIALISATION DU SYSTÈME...</span>
+            </div>
+            
+            <!-- Code en cascade (Matrix style) -->
+            <div class="mt-4 font-mono text-xs text-green-400 opacity-50 text-center">
+                <div style="animation: fadeInUp 0.5s ease forwards; animation-delay: 0.2s; opacity: 0;">$ sudo systemctl start kamdev.service</div>
+                <div style="animation: fadeInUp 0.5s ease forwards; animation-delay: 0.4s; opacity: 0;">$ loading modules... [OK]</div>
+                <div style="animation: fadeInUp 0.5s ease forwards; animation-delay: 0.6s; opacity: 0;">$ establishing secure connection... [OK]</div>
+                <div style="animation: fadeInUp 0.5s ease forwards; animation-delay: 0.8s; opacity: 0;">$ initializing portfolio interface... [OK]</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation HUD -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-black bg-opacity-80 backdrop-blur-xl border-b border-green-500 border-opacity-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-green-400 to-blue-500 rounded-lg flex items-center justify-center neon-glow">
+                        <i class="fas fa-terminal text-black text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-orbitron text-xl font-bold gradient-cyber block">KAMDEV</span>
+                        <span class="text-xs text-gray-500">Fullstack & Security</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#hero" class="text-gray-400 hover:text-green-400 transition font-medium relative group">
+                        Accueil
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-green-400 group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="#about" class="text-gray-400 hover:text-green-400 transition font-medium relative group">
+                        À propos
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-green-400 group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="#youtube" class="text-gray-400 hover:text-red-400 transition font-medium relative group">
+                        <i class="fab fa-youtube mr-1"></i>YouTube
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-red-400 group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="#skills" class="text-gray-400 hover:text-green-400 transition font-medium relative group">
+                        Compétences
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-green-400 group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="#projects" class="text-gray-400 hover:text-green-400 transition font-medium relative group">
+                        Projets
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-green-400 group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="#timeline" class="text-gray-400 hover:text-green-400 transition font-medium relative group">
+                        Parcours
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-green-400 group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="#contact" class="text-gray-400 hover:text-green-400 transition font-medium relative group">
+                        Contact
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-green-400 group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                </div>
+                
+                <!-- Burger Menu Button -->
+                <button id="mobile-menu-button" class="md:hidden text-green-400 p-2 focus:outline-none" aria-label="Toggle menu">
+                    <div class="w-6 h-5 flex flex-col justify-between">
+                        <span class="burger-line"></span>
+                        <span class="burger-line"></span>
+                        <span class="burger-line"></span>
+                    </div>
+                </button>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="mobile-menu">
+                <div class="flex flex-col space-y-4 px-4 py-2">
+                    <a href="#hero" class="text-gray-400 hover:text-green-400 transition font-medium py-2 border-b border-gray-800 hover:border-green-400">
+                        <i class="fas fa-home mr-3"></i>Accueil
+                    </a>
+                    <a href="#about" class="text-gray-400 hover:text-green-400 transition font-medium py-2 border-b border-gray-800 hover:border-green-400">
+                        <i class="fas fa-user mr-3"></i>À propos
+                    </a>
+                    <a href="#youtube" class="text-gray-400 hover:text-red-400 transition font-medium py-2 border-b border-gray-800 hover:border-red-400">
+                        <i class="fab fa-youtube mr-3"></i>YouTube
+                    </a>
+                    <a href="#skills" class="text-gray-400 hover:text-green-400 transition font-medium py-2 border-b border-gray-800 hover:border-green-400">
+                        <i class="fas fa-code mr-3"></i>Compétences
+                    </a>
+                    <a href="#projects" class="text-gray-400 hover:text-green-400 transition font-medium py-2 border-b border-gray-800 hover:border-green-400">
+                        <i class="fas fa-laptop-code mr-3"></i>Projets
+                    </a>
+                    <a href="#timeline" class="text-gray-400 hover:text-green-400 transition font-medium py-2 border-b border-gray-800 hover:border-green-400">
+                        <i class="fas fa-road mr-3"></i>Parcours
+                    </a>
+                    <a href="#contact" class="text-gray-400 hover:text-green-400 transition font-medium py-2 hover:border-green-400">
+                        <i class="fas fa-envelope mr-3"></i>Contact
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section Immersive -->
+    <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden hex-grid">
+        <div class="scanline"></div>
+        
+        <!-- Matrix Code Background -->
+        <div class="absolute inset-0 overflow-hidden opacity-10">
+            <div class="absolute" style="left: 5%; animation-duration: 10s; animation-delay: 0s;">
+                <div class="matrix-code text-sm">const security = true;</div>
+            </div>
+            <div class="absolute" style="left: 15%; animation-duration: 12s; animation-delay: 1s;">
+                <div class="matrix-code text-sm">function hack() {}</div>
+            </div>
+            <div class="absolute" style="left: 25%; animation-duration: 9s; animation-delay: 2s;">
+                <div class="matrix-code text-sm">npm install secure</div>
+            </div>
+            <div class="absolute" style="left: 35%; animation-duration: 11s; animation-delay: 0.5s;">
+                <div class="matrix-code text-sm">git commit -m "fix"</div>
+            </div>
+            <div class="absolute" style="left: 45%; animation-duration: 13s; animation-delay: 1.5s;">
+                <div class="matrix-code text-sm">docker build .</div>
+            </div>
+            <div class="absolute" style="left: 55%; animation-duration: 10s; animation-delay: 2.5s;">
+                <div class="matrix-code text-sm">SELECT * FROM db</div>
+            </div>
+            <div class="absolute" style="left: 65%; animation-duration: 12s; animation-delay: 0.8s;">
+                <div class="matrix-code text-sm">POST /api/secure</div>
+            </div>
+            <div class="absolute" style="left: 75%; animation-duration: 11s; animation-delay: 1.8s;">
+                <div class="matrix-code text-sm">import crypto</div>
+            </div>
+            <div class="absolute" style="left: 85%; animation-duration: 9s; animation-delay: 2.2s;">
+                <div class="matrix-code text-sm">while(true) {}</div>
+            </div>
+            <div class="absolute" style="left: 95%; animation-duration: 13s; animation-delay: 1.2s;">
+                <div class="matrix-code text-sm">console.log()</div>
+            </div>
+        </div>
+
+        <!-- Particles System -->
+        <div class="absolute inset-0 overflow-hidden">
+            <div class="particle" style="left: 10%; top: 20%; --tx: 100px; --ty: 200px; animation-delay: 0s;"></div>
+            <div class="particle" style="left: 30%; top: 40%; --tx: -80px; --ty: 150px; animation-delay: 1s;"></div>
+            <div class="particle" style="left: 50%; top: 60%; --tx: 120px; --ty: -100px; animation-delay: 2s;"></div>
+            <div class="particle" style="left: 70%; top: 30%; --tx: -100px; --ty: 180px; animation-delay: 1.5s;"></div>
+            <div class="particle" style="left: 90%; top: 50%; --tx: 90px; --ty: -120px; animation-delay: 0.5s;"></div>
+            <div class="particle" style="left: 20%; top: 70%; --tx: -70px; --ty: 140px; animation-delay: 2.5s;"></div>
+            <div class="particle" style="left: 60%; top: 80%; --tx: 110px; --ty: -90px; animation-delay: 1.8s;"></div>
+            <div class="particle" style="left: 80%; top: 10%; --tx: -90px; --ty: 160px; animation-delay: 0.8s;"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+            <!-- HUD Status -->
+            <div class="mb-8 flex justify-center space-x-4 text-xs font-mono">
+                <div class="flex items-center space-x-2 bg-black bg-opacity-50 px-4 py-2 rounded-full border border-green-500 border-opacity-30">
+                    <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                    <span class="text-green-400">SYSTEM ONLINE</span>
+                </div>
+                <div class="flex items-center space-x-2 bg-black bg-opacity-50 px-4 py-2 rounded-full border border-blue-500 border-opacity-30">
+                    <div class="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
+                    <span class="text-blue-400">SECURE MODE</span>
+                </div>
+            </div>
+            
+            <div class="mb-8 float-3d">
+                <div class="inline-block p-6 bg-gradient-to-br from-green-500 to-blue-600 rounded-2xl neon-glow">
+                    <i class="fas fa-shield-halved text-5xl sm:text-6xl md:text-7xl text-black"></i>
+                </div>
+            </div>
+            
+            <h1 class="font-orbitron text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6">
+                <span class="holographic shine-effect neon-border-pulse inline-block px-4 py-2 rounded-lg">DÉVELOPPEUR FULLSTACK</span>
+            </h1>
+            
+            <h2 class="font-orbitron text-2xl sm:text-3xl md:text-4xl font-bold mb-4">
+                <span class="gradient-cyber">& EXPERT CYBERSÉCURITÉ</span>
+            </h2>
+            
+            <p class="text-lg sm:text-xl md:text-2xl text-gray-400 mb-6 max-w-4xl mx-auto leading-relaxed">
+                Innovation • Sécurité • Performance
+            </p>
+            
+            <p class="text-base sm:text-lg text-gray-500 mb-12 max-w-3xl mx-auto leading-relaxed">
+                Architecte de solutions digitales sécurisées, je conçois des applications web robustes et protège les infrastructures contre les menaces cyber avancées
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
+                <a href="#projects" class="neon-button shine-effect px-10 py-4 rounded-xl font-orbitron font-bold text-lg w-full sm:w-auto text-center transform hover:scale-105 transition-all">
+                    <span>VOIR MES PROJETS</span>
+                </a>
+                <a href="#contact" class="border-2 border-blue-500 text-blue-400 hover:bg-blue-500 hover:text-black px-10 py-4 rounded-xl font-orbitron font-bold text-lg transition w-full sm:w-auto text-center relative overflow-hidden group transform hover:scale-105">
+                    <span class="relative z-10">ME CONTACTER</span>
+                    <div class="absolute inset-0 bg-blue-500 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+                </a>
+            </div>
+            
+            <!-- Tech Stack Badges -->
+            <div class="flex flex-wrap justify-center gap-3 mb-12">
+                <span class="hud-border px-4 py-2 rounded-lg text-sm font-semibold text-green-400 shine-effect hover:scale-110 transform transition-all cursor-pointer">React</span>
+                <span class="hud-border px-4 py-2 rounded-lg text-sm font-semibold text-blue-400 shine-effect hover:scale-110 transform transition-all cursor-pointer">Node.js</span>
+                <span class="hud-border px-4 py-2 rounded-lg text-sm font-semibold text-purple-400 shine-effect hover:scale-110 transform transition-all cursor-pointer">Python</span>
+                <span class="hud-border px-4 py-2 rounded-lg text-sm font-semibold text-green-400 shine-effect hover:scale-110 transform transition-all cursor-pointer">Docker</span>
+                <span class="hud-border px-4 py-2 rounded-lg text-sm font-semibold text-blue-400 shine-effect hover:scale-110 transform transition-all cursor-pointer">AWS</span>
+                <span class="hud-border px-4 py-2 rounded-lg text-sm font-semibold text-purple-400 shine-effect hover:scale-110 transform transition-all cursor-pointer">Kubernetes</span>
+                <span class="hud-border px-4 py-2 rounded-lg text-sm font-semibold text-green-400 shine-effect hover:scale-110 transform transition-all cursor-pointer">Pentesting</span>
+                <span class="hud-border px-4 py-2 rounded-lg text-sm font-semibold text-blue-400 shine-effect hover:scale-110 transform transition-all cursor-pointer">OWASP</span>
+            </div>
+            
+            <div class="flex justify-center space-x-6">
+                <a href="#" class="text-gray-500 hover:text-green-400 transition text-2xl transform hover:scale-110">
+                    <i class="fab fa-github"></i>
+                </a>
+                <a href="#" class="text-gray-500 hover:text-green-400 transition text-2xl transform hover:scale-110">
+                    <i class="fab fa-linkedin"></i>
+                </a>
+                <a href="#" class="text-gray-500 hover:text-green-400 transition text-2xl transform hover:scale-110">
+                    <i class="fab fa-twitter"></i>
+                </a>
+                <a href="#" class="text-gray-500 hover:text-green-400 transition text-2xl transform hover:scale-110">
+                    <i class="fas fa-envelope"></i>
+                </a>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <i class="fas fa-chevron-down text-green-400 text-4xl"></i>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 sm:py-32 md:py-40 bg-gradient-to-b from-black to-gray-950 relative overflow-hidden">
+        <div class="absolute inset-0 hex-grid opacity-5"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-20">
+                <div class="inline-block mb-4">
+                    <span class="text-green-400 font-mono text-sm">&lt;section id="about"&gt;</span>
+                </div>
+                <h2 class="font-orbitron text-4xl sm:text-5xl md:text-6xl font-bold mb-6">
+                    <span class="gradient-cyber">PROFIL EXPERT</span>
+                </h2>
+                <div class="w-32 h-1 bg-gradient-to-r from-green-400 via-blue-500 to-purple-600 mx-auto"></div>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="relative">
+                    <div class="cyber-card p-8 rounded-2xl">
+                        <div class="relative overflow-hidden rounded-xl">
+                            <img src="https://images.unsplash.com/photo-1571171637578-41bc2dd41cd2?w=800&h=900&fit=crop" alt="Expert Developer" class="w-full h-96 object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                            <div class="absolute bottom-6 left-6 right-6">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                                    <span class="text-green-400 font-mono text-sm">Available for projects</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Floating Stats -->
+                    <div class="absolute -top-6 -right-6 cyber-card p-4 rounded-xl float-3d">
+                        <div class="text-3xl font-orbitron font-bold text-green-400">7+</div>
+                        <div class="text-xs text-gray-400">Années d'expérience</div>
+                    </div>
+                    <div class="absolute -bottom-6 -left-6 cyber-card p-4 rounded-xl float-3d" style="animation-delay: 1s;">
+                        <div class="text-3xl font-orbitron font-bold text-blue-400">200+</div>
+                        <div class="text-xs text-gray-400">Projets réalisés</div>
+                    </div>
+                </div>
+                
+                <div class="space-y-8">
+                    <div>
+                        <h3 class="font-orbitron text-3xl sm:text-4xl font-bold text-white mb-6">
+                            Développeur Fullstack & Expert Cybersécurité
+                        </h3>
+                        
+                        <div class="space-y-4 text-gray-300 text-base sm:text-lg leading-relaxed">
+                            <p>
+                                Passionné par la technologie et la sécurité informatique, je combine expertise en développement fullstack et compétences avancées en cybersécurité pour créer des solutions digitales robustes et sécurisées.
+                            </p>
+                            
+                            <p>
+                                Mon approche unique intègre les meilleures pratiques de développement avec une vision sécurité dès la conception. Je maîtrise l'ensemble du cycle de développement, de l'architecture frontend moderne (React, Vue.js) aux infrastructures backend scalables (Node.js, Python, Go), tout en appliquant les standards OWASP et les techniques de pentesting.
+                            </p>
+                            
+                            <p>
+                                Spécialisé dans la sécurisation d'applications web, l'audit de code, la mise en place de pipelines DevSecOps, et la protection des infrastructures cloud. J'ai contribué à sécuriser des plateformes traitant des millions de transactions et formé des équipes aux bonnes pratiques de sécurité.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Expertise Areas -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="cyber-card p-5 rounded-xl text-center timeline-item" data-animation="left">
+                            <i class="fas fa-code text-3xl text-green-400 mb-3"></i>
+                            <div class="font-orbitron text-xl font-bold text-white mb-1">Fullstack Dev</div>
+                            <div class="text-sm text-gray-400">Frontend & Backend</div>
+                        </div>
+                        <div class="cyber-card p-5 rounded-xl text-center timeline-item" data-animation="right">
+                            <i class="fas fa-shield-alt text-3xl text-blue-400 mb-3"></i>
+                            <div class="font-orbitron text-xl font-bold text-white mb-1">Cybersécurité</div>
+                            <div class="text-sm text-gray-400">Pentest & Audit</div>
+                        </div>
+                        <div class="cyber-card p-5 rounded-xl text-center timeline-item" data-animation="left">
+                            <i class="fas fa-cloud text-3xl text-purple-400 mb-3"></i>
+                            <div class="font-orbitron text-xl font-bold text-white mb-1">Cloud & DevOps</div>
+                            <div class="text-sm text-gray-400">AWS, Docker, K8s</div>
+                        </div>
+                        <div class="cyber-card p-5 rounded-xl text-center timeline-item" data-animation="right">
+                            <i class="fas fa-database text-3xl text-green-400 mb-3"></i>
+                            <div class="font-orbitron text-xl font-bold text-white mb-1">Architecture</div>
+                            <div class="text-sm text-gray-400">Scalable & Secure</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- YouTube Channel Section -->
+    <section id="youtube" class="py-24 sm:py-32 md:py-40 relative overflow-hidden">
+        <!-- Fond animé avec dégradé -->
+        <div class="absolute inset-0 bg-gradient-to-br from-red-950/20 via-black to-black"></div>
+        <div class="absolute inset-0 hex-grid opacity-3"></div>
+        
+        <!-- Particules rouges YouTube -->
+        <div class="absolute inset-0 overflow-hidden pointer-events-none">
+            <div class="particle" style="left: 15%; top: 25%; --tx: 80px; --ty: -120px; animation-delay: 0s; background: #ff0000; box-shadow: 0 0 10px #ff0000;"></div>
+            <div class="particle" style="left: 75%; top: 45%; --tx: -90px; --ty: 140px; animation-delay: 1.5s; background: #ff0000; box-shadow: 0 0 10px #ff0000;"></div>
+            <div class="particle" style="left: 35%; top: 65%; --tx: 110px; --ty: -100px; animation-delay: 3s; background: #ff0000; box-shadow: 0 0 10px #ff0000;"></div>
+            <div class="particle" style="left: 85%; top: 20%; --tx: -70px; --ty: 130px; animation-delay: 2s; background: #ff0000; box-shadow: 0 0 10px #ff0000;"></div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <!-- En-tête de section -->
+            <div class="text-center mb-16">
+                <div class="inline-block mb-4">
+                    <span class="text-red-500 font-mono text-sm">&lt;section id="youtube"&gt;</span>
+                </div>
+                <h2 class="font-orbitron text-4xl sm:text-5xl md:text-6xl font-bold mb-6">
+                    <span class="gradient-cyber">CONTENU CYBERSÉCURITÉ</span>
+                </h2>
+                <div class="w-32 h-1 bg-gradient-to-r from-red-500 via-red-600 to-red-700 mx-auto mb-6"></div>
+                <p class="text-gray-400 text-lg max-w-3xl mx-auto">
+                    Je partage mes connaissances en cybersécurité à travers ma chaîne YouTube
+                </p>
+            </div>
+            
+            <!-- Card YouTube principale -->
+            <div class="max-w-5xl mx-auto">
+                <div class="cyber-card rounded-3xl overflow-hidden relative group">
+                    <!-- Badge Live/Actif -->
+                    <div class="absolute top-6 right-6 z-20">
+                        <div class="flex items-center space-x-2 bg-red-600 px-4 py-2 rounded-full animate-pulse">
+                            <div class="w-2 h-2 bg-white rounded-full animate-ping"></div>
+                            <span class="text-white font-bold text-sm">ACTIF</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Image d'en-tête avec overlay -->
+                    <div class="relative h-80 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1600&h=800&fit=crop" alt="Cybersecurity YouTube Channel" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent"></div>
+                        
+                        <!-- Logo YouTube géant au centre -->
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="relative">
+                                <div class="w-32 h-32 bg-red-600 rounded-3xl flex items-center justify-center transform group-hover:scale-110 group-hover:rotate-6 transition duration-500 shadow-2xl" style="box-shadow: 0 0 60px rgba(255, 0, 0, 0.6);">
+                                    <i class="fab fa-youtube text-white text-7xl"></i>
+                                </div>
+                                <!-- Anneaux pulsants -->
+                                <div class="absolute inset-0 border-4 border-red-500 rounded-3xl animate-ping opacity-30"></div>
+                                <div class="absolute inset-0 border-4 border-red-400 rounded-3xl animate-pulse opacity-20" style="animation-delay: 0.5s;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Contenu de la card -->
+                    <div class="p-8 sm:p-12">
+                        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
+                            <!-- Informations principales -->
+                            <div class="flex-1">
+                                <h3 class="font-orbitron text-3xl sm:text-4xl font-bold text-white mb-4 flex items-center flex-wrap gap-3">
+                                    Chaîne YouTube
+                                    <i class="fas fa-check-circle text-red-500 text-2xl" title="Certifié"></i>
+                                </h3>
+                                <p class="text-gray-300 text-lg mb-6 leading-relaxed">
+                                    Découvrez des tutoriels, analyses et démonstrations pratiques en <span class="text-red-500 font-bold">cybersécurité</span>. Du pentesting aux bonnes pratiques de sécurité applicative, je partage mon expertise pour rendre la cybersécurité accessible à tous.
+                                </p>
+                                
+                                <!-- Statistiques -->
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
+                                    <div class="bg-gradient-to-br from-red-950/50 to-black border border-red-900/30 rounded-xl p-4 text-center transform hover:scale-105 transition">
+                                        <div class="text-3xl font-orbitron font-bold text-red-500 mb-1">1K+</div>
+                                        <div class="text-xs text-gray-400 uppercase tracking-wider">Abonnés</div>
+                                    </div>
+                                    <div class="bg-gradient-to-br from-red-950/50 to-black border border-red-900/30 rounded-xl p-4 text-center transform hover:scale-105 transition">
+                                        <div class="text-3xl font-orbitron font-bold text-red-500 mb-1">
+                                            <i class="fas fa-shield-alt"></i>
+                                        </div>
+                                        <div class="text-xs text-gray-400 uppercase tracking-wider">Cybersécurité</div>
+                                    </div>
+                                    <div class="bg-gradient-to-br from-red-950/50 to-black border border-red-900/30 rounded-xl p-4 text-center transform hover:scale-105 transition">
+                                        <div class="text-3xl font-orbitron font-bold text-red-500 mb-1">
+                                            <i class="fas fa-graduation-cap"></i>
+                                        </div>
+                                        <div class="text-xs text-gray-400 uppercase tracking-wider">Éducatif</div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Thématiques -->
+                                <div class="mb-8">
+                                    <h4 class="font-orbitron text-sm font-bold text-gray-400 mb-3 uppercase tracking-wider">Thématiques abordées</h4>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="bg-red-950/50 border border-red-900/30 text-red-400 px-4 py-2 rounded-full text-sm font-medium">
+                                            <i class="fas fa-bug mr-2"></i>Pentesting
+                                        </span>
+                                        <span class="bg-red-950/50 border border-red-900/30 text-red-400 px-4 py-2 rounded-full text-sm font-medium">
+                                            <i class="fas fa-lock mr-2"></i>Sécurité Web
+                                        </span>
+                                        <span class="bg-red-950/50 border border-red-900/30 text-red-400 px-4 py-2 rounded-full text-sm font-medium">
+                                            <i class="fas fa-network-wired mr-2"></i>Réseaux
+                                        </span>
+                                        <span class="bg-red-950/50 border border-red-900/30 text-red-400 px-4 py-2 rounded-full text-sm font-medium">
+                                            <i class="fas fa-code mr-2"></i>Secure Coding
+                                        </span>
+                                        <span class="bg-red-950/50 border border-red-900/30 text-red-400 px-4 py-2 rounded-full text-sm font-medium">
+                                            <i class="fas fa-tools mr-2"></i>Tools & Tips
+                                        </span>
+                                        <span class="bg-red-950/50 border border-red-900/30 text-red-400 px-4 py-2 rounded-full text-sm font-medium">
+                                            <i class="fas fa-flag mr-2"></i>CTF Walkthroughs
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- CTA Button -->
+                            <div class="flex flex-col gap-4">
+                                <a href="https://www.youtube.com/channel/UCBUpaGSO74kP9uwajXYb3wQ" target="_blank" rel="noopener noreferrer" class="group/btn relative">
+                                    <div class="absolute inset-0 bg-red-600 rounded-xl blur-xl opacity-50 group-hover/btn:opacity-75 transition"></div>
+                                    <button class="relative bg-gradient-to-r from-red-600 to-red-700 text-white px-8 py-4 rounded-xl font-orbitron font-bold text-lg flex items-center gap-3 hover:scale-105 transition transform shadow-2xl">
+                                        <i class="fab fa-youtube text-2xl"></i>
+                                        <div class="text-left">
+                                            <div class="text-xs opacity-80">Visitez ma</div>
+                                            <div>Chaîne YouTube</div>
+                                        </div>
+                                        <i class="fas fa-external-link-alt text-sm"></i>
+                                    </button>
+                                </a>
+                                
+                                <!-- Stats en temps réel -->
+                                <div class="cyber-card p-4 rounded-xl">
+                                    <div class="flex items-center gap-3 text-sm">
+                                        <div class="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+                                        <span class="text-gray-400">Nouveau contenu régulier</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Citation/Slogan -->
+                        <div class="mt-8 pt-8 border-t border-gray-800">
+                            <blockquote class="text-center">
+                                <p class="font-orbitron text-xl text-gray-400 italic mb-2">
+                                    "La cybersécurité n'est pas une option, c'est une nécessité"
+                                </p>
+                                <footer class="text-red-500 font-bold">— KAMDEV</footer>
+                            </blockquote>
+                        </div>
+                    </div>
+                    
+                    <!-- Effet de scan -->
+                    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+                        <div class="absolute w-full h-24 bg-gradient-to-b from-transparent via-red-500/10 to-transparent" style="animation: scan-line 8s linear infinite;"></div>
+                    </div>
+                </div>
+                
+                <!-- Mini cards en dessous -->
+                <div class="grid sm:grid-cols-3 gap-6 mt-8">
+                    <div class="cyber-card p-6 rounded-xl text-center group hover:border-red-500 transition">
+                        <i class="fas fa-video text-4xl text-red-500 mb-3"></i>
+                        <h4 class="font-orbitron font-bold text-white mb-2">Tutoriels Pratiques</h4>
+                        <p class="text-gray-400 text-sm">Apprenez par la pratique avec des démonstrations concrètes</p>
+                    </div>
+                    <div class="cyber-card p-6 rounded-xl text-center group hover:border-red-500 transition">
+                        <i class="fas fa-rocket text-4xl text-red-500 mb-3"></i>
+                        <h4 class="font-orbitron font-bold text-white mb-2">Contenu Régulier</h4>
+                        <p class="text-gray-400 text-sm">Nouvelles vidéos chaque semaine sur l'actualité cyber</p>
+                    </div>
+                    <div class="cyber-card p-6 rounded-xl text-center group hover:border-red-500 transition">
+                        <i class="fas fa-users text-4xl text-red-500 mb-3"></i>
+                        <h4 class="font-orbitron font-bold text-white mb-2">Communauté Active</h4>
+                        <p class="text-gray-400 text-sm">Rejoignez une communauté passionnée de cybersécurité</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="py-24 sm:py-32 md:py-40 bg-black relative overflow-hidden">
+        <div class="absolute inset-0 hex-grid opacity-3"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-20">
+                <div class="inline-block mb-4">
+                    <span class="text-blue-400 font-mono text-sm">&lt;section id="skills"&gt;</span>
+                </div>
+                <h2 class="font-orbitron text-4xl sm:text-5xl md:text-6xl font-bold mb-6">
+                    <span class="gradient-cyber">COMPÉTENCES TECHNIQUES</span>
+                </h2>
+                <div class="w-32 h-1 bg-gradient-to-r from-green-400 via-blue-500 to-purple-600 mx-auto"></div>
+            </div>
+            
+            <!-- Cybersecurity Skills -->
+            <div class="mb-20">
+                <h3 class="font-orbitron text-2xl sm:text-3xl font-bold text-green-400 mb-10 flex items-center">
+                    <i class="fas fa-shield-halved mr-4"></i>
+                    CYBERSÉCURITÉ
+                </h3>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="cyber-card p-6 rounded-xl card-3d" x-data="{ progress: false }" x-intersect="progress = true">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-bug text-2xl text-green-400 mr-3"></i>
+                                <h4 class="font-orbitron text-lg font-bold text-white">Penetration Testing</h4>
+                            </div>
+                            <span class="text-green-400 font-bold">95%</span>
+                        </div>
+                        <div class="skill-bar mb-3">
+                            <div class="skill-progress" :style="progress ? 'width: 95%' : 'width: 0%'"></div>
+                        </div>
+                        <p class="text-gray-400 text-sm">Metasploit, Burp Suite, OWASP ZAP, Nmap, Wireshark</p>
+                    </div>
+                    
+                    <div class="cyber-card p-6 rounded-xl card-3d" x-data="{ progress: false }" x-intersect="progress = true">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-globe text-2xl text-blue-400 mr-3"></i>
+                                <h4 class="font-orbitron text-lg font-bold text-white">Sécurité Web</h4>
+                            </div>
+                            <span class="text-blue-400 font-bold">98%</span>
+                        </div>
+                        <div class="skill-bar mb-3">
+                            <div class="skill-progress" :style="progress ? 'width: 98%' : 'width: 0%'"></div>
+                        </div>
+                        <p class="text-gray-400 text-sm">OWASP Top 10, XSS, SQLi, CSRF, Security Headers, WAF</p>
+                    </div>
+                    
+                    <div class="cyber-card p-6 rounded-xl card-3d" x-data="{ progress: false }" x-intersect="progress = true">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-network-wired text-2xl text-purple-400 mr-3"></i>
+                                <h4 class="font-orbitron text-lg font-bold text-white">Sécurité Réseau</h4>
+                            </div>
+                            <span class="text-purple-400 font-bold">92%</span>
+                        </div>
+                        <div class="skill-bar mb-3">
+                            <div class="skill-progress" :style="progress ? 'width: 92%' : 'width: 0%'"></div>
+                        </div>
+                        <p class="text-gray-400 text-sm">Firewall, IDS/IPS, VPN, Network Segmentation, Monitoring</p>
+                    </div>
+                    
+                    <div class="cyber-card p-6 rounded-xl card-3d" x-data="{ progress: false }" x-intersect="progress = true">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-lock text-2xl text-green-400 mr-3"></i>
+                                <h4 class="font-orbitron text-lg font-bold text-white">Cryptographie</h4>
+                            </div>
+                            <span class="text-green-400 font-bold">90%</span>
+                        </div>
+                        <div class="skill-bar mb-3">
+                            <div class="skill-progress" :style="progress ? 'width: 90%' : 'width: 0%'"></div>
+                        </div>
+                        <p class="text-gray-400 text-sm">PKI, SSL/TLS, Hashing, Encryption, Digital Signatures</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Development Skills -->
+            <div>
+                <h3 class="font-orbitron text-2xl sm:text-3xl font-bold text-blue-400 mb-10 flex items-center">
+                    <i class="fas fa-code mr-4"></i>
+                    DÉVELOPPEMENT FULLSTACK
+                </h3>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="cyber-card p-6 rounded-xl card-3d" x-data="{ progress: false }" x-intersect="progress = true">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <i class="fab fa-react text-2xl text-blue-400 mr-3"></i>
+                                <h4 class="font-orbitron text-lg font-bold text-white">Frontend</h4>
+                            </div>
+                            <span class="text-blue-400 font-bold">96%</span>
+                        </div>
+                        <div class="skill-bar mb-3">
+                            <div class="skill-progress" :style="progress ? 'width: 96%' : 'width: 0%'"></div>
+                        </div>
+                        <p class="text-gray-400 text-sm">React, Vue.js, Next.js, TypeScript, Tailwind CSS</p>
+                    </div>
+                    
+                    <div class="cyber-card p-6 rounded-xl card-3d" x-data="{ progress: false }" x-intersect="progress = true">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <i class="fab fa-node text-2xl text-green-400 mr-3"></i>
+                                <h4 class="font-orbitron text-lg font-bold text-white">Backend</h4>
+                            </div>
+                            <span class="text-green-400 font-bold">94%</span>
+                        </div>
+                        <div class="skill-bar mb-3">
+                            <div class="skill-progress" :style="progress ? 'width: 94%' : 'width: 0%'"></div>
+                        </div>
+                        <p class="text-gray-400 text-sm">Node.js, Python, Go, Express, FastAPI, GraphQL</p>
+                    </div>
+                    
+                    <div class="cyber-card p-6 rounded-xl card-3d" x-data="{ progress: false }" x-intersect="progress = true">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-database text-2xl text-purple-400 mr-3"></i>
+                                <h4 class="font-orbitron text-lg font-bold text-white">Bases de Données</h4>
+                            </div>
+                            <span class="text-purple-400 font-bold">93%</span>
+                        </div>
+                        <div class="skill-bar mb-3">
+                            <div class="skill-progress" :style="progress ? 'width: 93%' : 'width: 0%'"></div>
+                        </div>
+                        <p class="text-gray-400 text-sm">PostgreSQL, MongoDB, MySQL</p>
+                    </div>
+                    
+                    <div class="cyber-card p-6 rounded-xl card-3d" x-data="{ progress: false }" x-intersect="progress = true">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-server text-2xl text-green-400 mr-3"></i>
+                                <h4 class="font-orbitron text-lg font-bold text-white">API Development</h4>
+                            </div>
+                            <span class="text-green-400 font-bold">97%</span>
+                        </div>
+                        <div class="skill-bar mb-3">
+                            <div class="skill-progress" :style="progress ? 'width: 97%' : 'width: 0%'"></div>
+                        </div>
+                        <p class="text-gray-400 text-sm">REST, GraphQL, WebSocket, gRPC, API Security</p>
+                    </div>
+                    
+                    <div class="cyber-card p-6 rounded-xl card-3d" x-data="{ progress: false }" x-intersect="progress = true">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <i class="fab fa-docker text-2xl text-blue-400 mr-3"></i>
+                                <h4 class="font-orbitron text-lg font-bold text-white">DevOps</h4>
+                            </div>
+                            <span class="text-blue-400 font-bold">91%</span>
+                        </div>
+                        <div class="skill-bar mb-3">
+                            <div class="skill-progress" :style="progress ? 'width: 91%' : 'width: 0%'"></div>
+                        </div>
+                        <p class="text-gray-400 text-sm">Docker, Kubernetes, CI/CD, Jenkins, GitHub Actions</p>
+                    </div>
+                    
+                    <div class="cyber-card p-6 rounded-xl card-3d" x-data="{ progress: false }" x-intersect="progress = true">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <i class="fab fa-aws text-2xl text-purple-400 mr-3"></i>
+                                <h4 class="font-orbitron text-lg font-bold text-white">Cloud</h4>
+                            </div>
+                            <span class="text-purple-400 font-bold">89%</span>
+                        </div>
+                        <div class="skill-bar mb-3">
+                            <div class="skill-progress" :style="progress ? 'width: 89%' : 'width: 0%'"></div>
+                        </div>
+                        <p class="text-gray-400 text-sm">AWS, Azure, GCP, Terraform, Serverless, Lambda</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="py-24 sm:py-32 md:py-40 bg-gradient-to-b from-black to-gray-950 relative overflow-hidden">
+        <div class="absolute inset-0 hex-grid opacity-5"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-20">
+                <div class="inline-block mb-4">
+                    <span class="text-purple-400 font-mono text-sm">&lt;section id="projects"&gt;</span>
+                </div>
+                <h2 class="font-orbitron text-4xl sm:text-5xl md:text-6xl font-bold mb-6">
+                    <span class="gradient-cyber">PROJETS RÉALISÉS</span>
+                </h2>
+                <div class="w-32 h-1 bg-gradient-to-r from-green-400 via-blue-500 to-purple-600 mx-auto"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Project 1 -->
+                <div class="cyber-card rounded-2xl overflow-hidden group card-3d">
+                    <div class="project-preview h-56 relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&h=600&fit=crop" alt="E-commerce Immobilier" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                        <div class="absolute top-4 right-4 flex gap-2">
+                            <span class="bg-green-500 text-black px-3 py-1 rounded-full text-xs font-bold">FULLSTACK</span>
+                            <span class="bg-purple-500 text-black px-3 py-1 rounded-full text-xs font-bold">WEB</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-orbitron text-xl font-bold text-white mb-3">Plateforme E-commerce Immobilier</h3>
+                        <p class="text-gray-400 text-sm mb-4 leading-relaxed">
+                            Plateforme e-commerce complète dédiée à l'immobilier permettant la publication, la recherche avancée et la gestion de biens immobiliers avec système de paiement intégré.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="text-xs bg-gray-900 text-green-400 px-3 py-1 rounded-full">WordPress</span>
+                            <span class="text-xs bg-gray-900 text-green-400 px-3 py-1 rounded-full">WooCommerce</span>
+                            <span class="text-xs bg-gray-900 text-green-400 px-3 py-1 rounded-full">PHP</span>
+                            <span class="text-xs bg-gray-900 text-green-400 px-3 py-1 rounded-full">MySQL</span>
+                        </div>
+                        <a href="https://b-homesarl.com/">
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-800">
+                            <span class="text-green-400 font-semibold text-sm flex items-center">
+                                <i class="fas fa-check-circle mr-2"></i>
+                                Production
+                            </span>
+                            <i class="fas fa-arrow-right text-green-400 group-hover:translate-x-2 transition text-xl"></i>
+                        </div>
+                    </div>
+                        </a>
+                </div>
+                
+                <!-- Project 2 -->
+                <div class="cyber-card rounded-2xl overflow-hidden group card-3d">
+                    <div class="project-preview h-56 relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&h=600&fit=crop" alt="Recensement Population" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                        <div class="absolute top-4 right-4 flex gap-2">
+                            <span class="bg-blue-500 text-black px-3 py-1 rounded-full text-xs font-bold">WEB APP</span>
+                            <span class="bg-cyan-500 text-black px-3 py-1 rounded-full text-xs font-bold">DATA</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-orbitron text-xl font-bold text-white mb-3">Application de Recensement</h3>
+                        <p class="text-gray-400 text-sm mb-4 leading-relaxed">
+                            Application web permettant le recensement d'une population avec formulaires dynamiques, collecte de données structurées, visualisation statistique et export de rapports.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="text-xs bg-gray-900 text-blue-400 px-3 py-1 rounded-full">Next.js</span>
+                            <span class="text-xs bg-gray-900 text-blue-400 px-3 py-1 rounded-full">Node.js</span>
+                            <span class="text-xs bg-gray-900 text-blue-400 px-3 py-1 rounded-full">MongoDB</span>
+                            <span class="text-xs bg-gray-900 text-blue-400 px-3 py-1 rounded-full">Chart.js</span>
+                        </div>
+                        <a href="https://cencus-app.vercel.app/">
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-800">
+                            <span class="text-blue-400 font-semibold text-sm flex items-center">
+                                <i class="fas fa-database mr-2"></i>
+                                Data Management
+                            </span>
+                            <i class="fas fa-arrow-right text-blue-400 group-hover:translate-x-2 transition text-xl"></i>
+                        </div>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Project 3 -->
+                <div class="cyber-card rounded-2xl overflow-hidden group card-3d">
+                    <div class="project-preview h-56 relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&h=600&fit=crop" alt="Plateforme Communautaire" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                        <div class="absolute top-4 right-4 flex gap-2">
+                            <span class="bg-purple-500 text-black px-3 py-1 rounded-full text-xs font-bold">SOCIAL</span>
+                            <span class="bg-pink-500 text-black px-3 py-1 rounded-full text-xs font-bold">COMMUNITY</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-orbitron text-xl font-bold text-white mb-3">Plateforme Communautaire Tech</h3>
+                        <p class="text-gray-400 text-sm mb-4 leading-relaxed">
+                            Plateforme communautaire tout-en-un intégrant veille technologique, forum de discussion interactif, système de formation en ligne, partage de ressources et networking professionnel.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="text-xs bg-gray-900 text-purple-400 px-3 py-1 rounded-full">Next.js</span>
+                            <span class="text-xs bg-gray-900 text-purple-400 px-3 py-1 rounded-full">Node.js</span>
+                            <span class="text-xs bg-gray-900 text-purple-400 px-3 py-1 rounded-full">PostgreSQL</span>
+                            <span class="text-xs bg-gray-900 text-purple-400 px-3 py-1 rounded-full">Socket.io</span>
+                        </div>
+                        <a href="https://ciberlink.org">
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-800">
+                            <span class="text-purple-400 font-semibold text-sm flex items-center">
+                                <i class="fas fa-users mr-2"></i>
+                                Community
+                            </span>
+                            <i class="fas fa-arrow-right text-purple-400 group-hover:translate-x-2 transition text-xl"></i>
+                        </div>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Project 4 -->
+                <div class="cyber-card rounded-2xl overflow-hidden group card-3d">
+                    <div class="project-preview h-56 relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?w=800&h=600&fit=crop" alt="Forum Discussion" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                        <div class="absolute top-4 right-4 flex gap-2">
+                            <span class="bg-orange-500 text-black px-3 py-1 rounded-full text-xs font-bold">FORUM</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-orbitron text-xl font-bold text-white mb-3">Dashboard de Modération Forum</h3>
+                        <p class="text-gray-400 text-sm mb-4 leading-relaxed">
+                            Dashboard de modération avancé pour forum de discussion avec gestion des signalements, statistiques en temps réel, système d'alertes automatiques et outils de modération intelligents.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="text-xs bg-gray-900 text-orange-400 px-3 py-1 rounded-full">React</span>
+                            <span class="text-xs bg-gray-900 text-orange-400 px-3 py-1 rounded-full">Django</span>
+                            <span class="text-xs bg-gray-900 text-orange-400 px-3 py-1 rounded-full">Redis</span>
+                            <span class="text-xs bg-gray-900 text-orange-400 px-3 py-1 rounded-full">WebSocket</span>
+                        </div>
+                        <a href="https://ciberlink.org/login_admin">
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-800">
+                            <span class="text-orange-400 font-semibold text-sm flex items-center">
+                                <i class="fas fa-shield-alt mr-2"></i>
+                                Moderation
+                            </span>
+                            <i class="fas fa-arrow-right text-orange-400 group-hover:translate-x-2 transition text-xl"></i>
+                        </div>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Project 5 -->
+                <div class="cyber-card rounded-2xl overflow-hidden group card-3d">
+                    <div class="project-preview h-56 relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1614064641938-3bbee52942c7?w=800&h=600&fit=crop" alt="Gestionnaire Mots de Passe" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                        <div class="absolute top-4 right-4 flex gap-2">
+                            <span class="bg-red-500 text-black px-3 py-1 rounded-full text-xs font-bold">SECURITY</span>
+                            <span class="bg-blue-500 text-black px-3 py-1 rounded-full text-xs font-bold">WEB APP</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-orbitron text-xl font-bold text-white mb-3">Gestionnaire de Mots de Passe</h3>
+                        <p class="text-gray-400 text-sm mb-4 leading-relaxed">
+                            Application web sécurisée pour la gestion de mots de passe avec chiffrement AES-256, authentification multi-facteurs, générateur de mots de passe robustes et auto-remplissage.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="text-xs bg-gray-900 text-red-400 px-3 py-1 rounded-full">Angular</span>
+                            <span class="text-xs bg-gray-900 text-red-400 px-3 py-1 rounded-full">Node.js</span>
+                            <span class="text-xs bg-gray-900 text-red-400 px-3 py-1 rounded-full">Crypto</span>
+                            <span class="text-xs bg-gray-900 text-red-400 px-3 py-1 rounded-full">MongoDB</span>
+                        </div>
+                        <a href="https://safe-box-seven.vercel.app/">
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-800">
+                            <span class="text-red-400 font-semibold text-sm flex items-center">
+                                <i class="fas fa-shield-alt mr-2"></i>
+                                Encrypted
+                            </span>
+                            <i class="fas fa-arrow-right text-red-400 group-hover:translate-x-2 transition text-xl"></i>
+                        </div>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Project 6 -->
+                <div class="cyber-card rounded-2xl overflow-hidden group card-3d">
+                    <div class="project-preview h-56 relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1551650975-87deedd944c3?w=800&h=600&fit=crop" alt="App Mobile Rewarded Ads" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                        <div class="absolute top-4 right-4 flex gap-2">
+                            <span class="bg-blue-500 text-black px-3 py-1 rounded-full text-xs font-bold">MOBILE</span>
+                            <span class="bg-green-500 text-black px-3 py-1 rounded-full text-xs font-bold">CROSS-PLATFORM</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-orbitron text-xl font-bold text-white mb-3">App Mobile Distribution Data</h3>
+                        <p class="text-gray-400 text-sm mb-4 leading-relaxed">
+                            Application mobile cross-platform permettant la distribution de data mobile après visionnage de vidéos publicitaires avec système de récompenses et tracking des conversions.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="text-xs bg-gray-900 text-blue-400 px-3 py-1 rounded-full">React Native</span>
+                            <span class="text-xs bg-gray-900 text-blue-400 px-3 py-1 rounded-full">TypeScript</span>
+                            <span class="text-xs bg-gray-900 text-blue-400 px-3 py-1 rounded-full">Firebase</span>
+                            <span class="text-xs bg-gray-900 text-blue-400 px-3 py-1 rounded-full">AdMob</span>
+                        </div>
+                        <a href="https://www.gigaplus.fr/">
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-800">
+                            <span class="text-blue-400 font-semibold text-sm flex items-center">
+                                <i class="fas fa-mobile-alt mr-2"></i>
+                                iOS & Android
+                            </span>
+                            <i class="fas fa-arrow-right text-blue-400 group-hover:translate-x-2 transition text-xl"></i>
+                        </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section id="timeline" class="py-24 sm:py-32 md:py-40 bg-black relative overflow-hidden">
+        <div class="absolute inset-0 hex-grid opacity-3"></div>
+        
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-20">
+                <div class="inline-block mb-4">
+                    <span class="text-green-400 font-mono text-sm">&lt;section id="timeline"&gt;</span>
+                </div>
+                <h2 class="font-orbitron text-4xl sm:text-5xl md:text-6xl font-bold mb-6">
+                    <span class="gradient-cyber">PARCOURS PROFESSIONNEL</span>
+                </h2>
+                <div class="w-32 h-1 bg-gradient-to-r from-green-400 via-blue-500 to-purple-600 mx-auto"></div>
+            </div>
+            
+            <div class="relative">
+                <!-- Timeline Line -->
+                <div class="absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-green-400 via-blue-500 to-purple-600"></div>
+                
+                <div class="space-y-12">
+                    <!-- Timeline Item 1 -->
+                    <div class="relative pl-20 timeline-item" data-animation="left">
+                        <div class="absolute left-6 top-2 w-5 h-5 bg-green-400 rounded-full timeline-dot"></div>
+                        <div class="cyber-card p-6 rounded-xl">
+                            <div class="flex flex-wrap items-center justify-between mb-3">
+                                <h3 class="font-orbitron text-xl font-bold text-white">Licence informatique</h3>
+                                <span class="text-green-400 font-semibold text-sm">2025 - Présent</span>
+                            </div>
+                            <p class="text-blue-400 font-semibold mb-3">Université de Perpignan Via Domitia • Perpignan, France</p>
+                            <p class="text-gray-400 leading-relaxed mb-4">
+                                Informatique générale, réseaux, système d'exploitation, sécurité informatique, programmation
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="text-xs bg-gray-900 text-green-400 px-3 py-1 rounded-full">React</span>
+                                <span class="text-xs bg-gray-900 text-green-400 px-3 py-1 rounded-full">Node.js</span>
+                                <span class="text-xs bg-gray-900 text-green-400 px-3 py-1 rounded-full">AWS</span>
+                                <span class="text-xs bg-gray-900 text-green-400 px-3 py-1 rounded-full">Security</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item 2 -->
+                    <div class="relative pl-20 timeline-item" data-animation="right">
+                        <div class="absolute left-6 top-2 w-5 h-5 bg-blue-400 rounded-full timeline-dot"></div>
+                        <div class="cyber-card p-6 rounded-xl">
+                            <div class="flex flex-wrap items-center justify-between mb-3">
+                                <h3 class="font-orbitron text-xl font-bold text-white">Fullstack Developer</h3>
+                                <span class="text-blue-400 font-semibold text-sm">2023 - 2024</span>
+                            </div>
+                            <p class="text-blue-400 font-semibold mb-3">XNOVA • Abidjan, Côte d'Ivoire</p>
+                            <p class="text-gray-400 leading-relaxed mb-4">
+                                Développement d'applications web complexes avec focus sur la performance et la sécurité. Intégration de pratiques DevOps et formation des équipes aux standards OWASP.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="text-xs bg-gray-900 text-blue-400 px-3 py-1 rounded-full">Vue.js</span>
+                                <span class="text-xs bg-gray-900 text-blue-400 px-3 py-1 rounded-full">Python</span>
+                                <span class="text-xs bg-gray-900 text-blue-400 px-3 py-1 rounded-full">Docker</span>
+                                <span class="text-xs bg-gray-900 text-blue-400 px-3 py-1 rounded-full">CI/CD</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item 3 -->
+                    <div class="relative pl-20 timeline-item" data-animation="left">
+                        <div class="absolute left-6 top-2 w-5 h-5 bg-purple-400 rounded-full timeline-dot"></div>
+                        <div class="cyber-card p-6 rounded-xl">
+                            <div class="flex flex-wrap items-center justify-between mb-3">
+                                <h3 class="font-orbitron text-xl font-bold text-white">Réseaux et Sécurité Informatique</h3>
+                                <span class="text-purple-400 font-semibold text-sm">2023 - 2024</span>
+                            </div>
+                            <p class="text-blue-400 font-semibold mb-3">ESATIC • Abidjan, Côte d'Ivoire</p>
+                            <p class="text-gray-400 leading-relaxed mb-4">
+                                Développement full-stack et tests de pénétration pour applications web. Participation à la création d'outils de sécurité internes et audits de code.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="text-xs bg-gray-900 text-purple-400 px-3 py-1 rounded-full">JavaScript</span>
+                                <span class="text-xs bg-gray-900 text-purple-400 px-3 py-1 rounded-full">Node.js</span>
+                                <span class="text-xs bg-gray-900 text-purple-400 px-3 py-1 rounded-full">Pentest</span>
+                                <span class="text-xs bg-gray-900 text-purple-400 px-3 py-1 rounded-full">OWASP</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item 4 -->
+                    <!-- <div class="relative pl-20 timeline-item" data-animation="right">
+                        <div class="absolute left-6 top-2 w-5 h-5 bg-green-400 rounded-full timeline-dot"></div>
+                        <div class="cyber-card p-6 rounded-xl">
+                            <div class="flex flex-wrap items-center justify-between mb-3">
+                                <h3 class="font-orbitron text-xl font-bold text-white">Master Cybersécurité & Développement</h3>
+                                <span class="text-green-400 font-semibold text-sm">2015 - 2017</span>
+                            </div>
+                            <p class="text-blue-400 font-semibold mb-3">École d'Ingénieurs • Paris, France</p>
+                            <p class="text-gray-400 leading-relaxed mb-4">
+                                Spécialisation en sécurité des systèmes d'information et développement d'applications. Projets de recherche en cryptographie et sécurité réseau.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="text-xs bg-gray-900 text-green-400 px-3 py-1 rounded-full">Cryptographie</span>
+                                <span class="text-xs bg-gray-900 text-green-400 px-3 py-1 rounded-full">Réseau</span>
+                                <span class="text-xs bg-gray-900 text-green-400 px-3 py-1 rounded-full">Forensics</span>
+                                <span class="text-xs bg-gray-900 text-green-400 px-3 py-1 rounded-full">Dev</span>
+                            </div>
+                        </div>
+                    </div> -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24 sm:py-32 md:py-40 bg-gradient-to-b from-black to-gray-950 relative overflow-hidden">
+        <div class="absolute inset-0 hex-grid opacity-5"></div>
+        
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-20">
+                <div class="inline-block mb-4">
+                    <span class="text-blue-400 font-mono text-sm">&lt;section id="contact"&gt;</span>
+                </div>
+                <h2 class="font-orbitron text-4xl sm:text-5xl md:text-6xl font-bold mb-6">
+                    <span class="gradient-cyber">CONTACTEZ-MOI</span>
+                </h2>
+                <div class="w-32 h-1 bg-gradient-to-r from-green-400 via-blue-500 to-purple-600 mx-auto mb-6"></div>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Prêt à collaborer sur votre prochain projet ? Discutons de vos besoins en développement et sécurité.
+                </p>
+            </div>
+            
+            <div class="grid lg:grid-cols-5 gap-8">
+                <!-- Contact Info -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="cyber-card p-6 rounded-xl">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-green-400 to-green-600 rounded-lg flex items-center justify-center flex-shrink-0 neon-glow">
+                                <i class="fas fa-envelope text-black text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-orbitron text-lg font-bold text-white mb-2">Email</h3>
+                                <p class="text-gray-400 text-sm">falletkamagate3@gmail.com</p>
+                                <p class="text-gray-400 text-sm">falletkamagate3@gmail.com</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="cyber-card p-6 rounded-xl">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg flex items-center justify-center flex-shrink-0" style="box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);">
+                                <i class="fas fa-phone text-black text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-orbitron text-lg font-bold text-white mb-2">Téléphone</h3>
+                                <p class="text-gray-400 text-sm">+33 7 58 18 11 49</p>
+                                <p class="text-gray-400 text-sm">Lun - Ven: 9h - 18h</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="cyber-card p-6 rounded-xl">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-purple-400 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0" style="box-shadow: 0 0 20px rgba(180, 0, 255, 0.5);">
+                                <i class="fas fa-map-marker-alt text-black text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-orbitron text-lg font-bold text-white mb-2">Localisation</h3>
+                                <p class="text-gray-400 text-sm">Paris, France</p>
+                                <p class="text-gray-400 text-sm">Remote disponible</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="cyber-card p-6 rounded-xl">
+                        <h3 class="font-orbitron text-lg font-bold text-white mb-4">Réseaux Sociaux</h3>
+                        <div class="flex space-x-4">
+                            <a href="#" class="w-10 h-10 bg-gray-900 hover:bg-green-500 rounded-lg flex items-center justify-center transition text-gray-400 hover:text-black">
+                                <i class="fab fa-github text-lg"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 bg-gray-900 hover:bg-blue-500 rounded-lg flex items-center justify-center transition text-gray-400 hover:text-black">
+                                <i class="fab fa-linkedin text-lg"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 bg-gray-900 hover:bg-blue-400 rounded-lg flex items-center justify-center transition text-gray-400 hover:text-black">
+                                <i class="fab fa-twitter text-lg"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 bg-gray-900 hover:bg-purple-500 rounded-lg flex items-center justify-center transition text-gray-400 hover:text-black">
+                                <i class="fab fa-discord text-lg"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contact Form -->
+                <div class="lg:col-span-3">
+                    <div class="cyber-card p-8 rounded-2xl">
+                        <form class="space-y-6">
+                            <div class="grid sm:grid-cols-2 gap-6">
+                                <div>
+                                    <label class=" text-green-400 font-semibold mb-2 font-orbitron text-sm">Nom complet</label>
+                                    <input type="text" class="w-full bg-gray-950 border-2 border-gray-800 rounded-xl px-4 py-3 text-white focus:border-green-400 focus:outline-none transition" placeholder="John Doe">
+                                </div>
+                                <div>
+                                    <label class=" text-green-400 font-semibold mb-2 font-orbitron text-sm">Email</label>
+                                    <input type="email" class="w-full bg-gray-950 border-2 border-gray-800 rounded-xl px-4 py-3 text-white focus:border-green-400 focus:outline-none transition" placeholder="john@example.com">
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class=" text-green-400 font-semibold mb-2 font-orbitron text-sm">Sujet</label>
+                                <select class="w-full bg-gray-950 border-2 border-gray-800 rounded-xl px-4 py-3 text-white focus:border-green-400 focus:outline-none transition">
+                                    <option>Développement Web</option>
+                                    <option>Audit de Sécurité</option>
+                                    <option>Consultation</option>
+                                    <option>Autre</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class=" text-green-400 font-semibold mb-2 font-orbitron text-sm">Message</label>
+                                <textarea rows="6" class="w-full bg-gray-950 border-2 border-gray-800 rounded-xl px-4 py-3 text-white focus:border-green-400 focus:outline-none transition resize-none" placeholder="Décrivez votre projet ou vos besoins..."></textarea>
+                            </div>
+                            
+                            <button type="submit" class="neon-button w-full py-4 rounded-xl font-orbitron font-bold text-lg">
+                                <span>ENVOYER LE MESSAGE</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-green-500 border-opacity-20 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 bg-gradient-to-br from-green-400 to-blue-500 rounded-lg flex items-center justify-center neon-glow">
+                            <i class="fas fa-terminal text-black text-xl"></i>
+                        </div>
+                        <div>
+                            <span class="font-orbitron text-xl font-bold gradient-cyber block">KAMDEV</span>
+                            <span class="text-xs text-gray-500">Fullstack & Security</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Expert en développement fullstack et cybersécurité, créant des solutions digitales innovantes et sécurisées.
+                    </p>
+                </div>
+                
+                <div>
+                    <h3 class="font-orbitron text-lg font-bold text-white mb-4">Navigation</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#about" class="text-gray-400 hover:text-green-400 transition text-sm">À propos</a></li>
+                        <li><a href="#youtube" class="text-gray-400 hover:text-red-400 transition text-sm flex items-center">
+                            <i class="fab fa-youtube mr-2"></i>Chaîne YouTube
+                        </a></li>
+                        <li><a href="#skills" class="text-gray-400 hover:text-green-400 transition text-sm">Compétences</a></li>
+                        <li><a href="#projects" class="text-gray-400 hover:text-green-400 transition text-sm">Projets</a></li>
+                        <li><a href="#timeline" class="text-gray-400 hover:text-green-400 transition text-sm">Parcours</a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-green-400 transition text-sm">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-orbitron text-lg font-bold text-white mb-4">Services</h3>
+                    <ul class="space-y-2">
+                        <li class="text-gray-400 text-sm">Développement Web</li>
+                        <li class="text-gray-400 text-sm">Audit de Sécurité</li>
+                        <li class="text-gray-400 text-sm">Architecture Cloud</li>
+                        <li class="text-gray-400 text-sm">Consultation DevSecOps</li>
+                        <li class="text-gray-400 text-sm">Formation</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="pt-8 border-t border-gray-900 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-500 text-sm mb-4 md:mb-0">
+                    © 2024 CyberDev. Tous droits réservés.
+                </p>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-gray-500 hover:text-green-400 transition">
+                        <i class="fab fa-github text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-500 hover:text-green-400 transition">
+                        <i class="fab fa-linkedin text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-500 hover:text-green-400 transition">
+                        <i class="fab fa-twitter text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-500 hover:text-green-400 transition">
+                        <i class="fas fa-envelope text-xl"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Curseur personnalisé -->
+    <div id="custom-cursor"></div>
+    <div id="cursor-trail"></div>
+
+    <script>
+        // ===== ÉCRAN DE CHARGEMENT =====
+        window.addEventListener('load', () => {
+            const loadingScreen = document.getElementById('loading-screen');
+            
+            // Attendre un minimum de 2.5 secondes pour profiter de l'animation
+            setTimeout(() => {
+                loadingScreen.classList.add('fade-out');
+                
+                // Retirer complètement l'élément après la transition
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                }, 500);
+            }, 2500);
+        });
+        
+        // ===== CURSEUR PERSONNALISÉ CYBERPUNK =====
+        const cursor = document.getElementById('custom-cursor');
+        const trail = document.getElementById('cursor-trail');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            
+            setTimeout(() => {
+                trail.style.left = e.clientX + 'px';
+                trail.style.top = e.clientY + 'px';
+            }, 50);
+        });
+        
+        // Agrandir le curseur au survol des liens et boutons
+        document.querySelectorAll('a, button, .cyber-card').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.style.transform = 'scale(2)';
+                cursor.style.borderColor = '#b400ff';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursor.style.transform = 'scale(1)';
+                cursor.style.borderColor = '#00ff88';
+            });
+        });
+
+        // ===== EFFET PARALLAXE =====
+        document.addEventListener('mousemove', (e) => {
+            const mouseX = e.clientX / window.innerWidth - 0.5;
+            const mouseY = e.clientY / window.innerHeight - 0.5;
+            
+            document.querySelectorAll('.parallax').forEach((el, index) => {
+                const speed = (index + 1) * 20;
+                el.style.transform = `translate(${mouseX * speed}px, ${mouseY * speed}px)`;
+            });
+        });
+
+        // ===== EFFET 3D SUR LES CARTES =====
+        document.querySelectorAll('.card-3d').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (y - centerY) / 10;
+                const rotateY = (centerX - x) / 10;
+                
+                card.style.setProperty('--rx', rotateX + 'deg');
+                card.style.setProperty('--ry', rotateY + 'deg');
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.setProperty('--rx', '0deg');
+                card.style.setProperty('--ry', '0deg');
+            });
+        });
+
+        // ===== ANIMATION DE RÉVÉLATION AU SCROLL =====
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('reveal');
+                    }, index * 100);
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.cyber-card, .skill-card').forEach(el => {
+            observer.observe(el);
+        });
+        
+        // ===== ANIMATION SLIDE-IN POUR TIMELINE =====
+        const timelineObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting && !entry.target.classList.contains('animated')) {
+                    const animation = entry.target.getAttribute('data-animation');
+                    
+                    setTimeout(() => {
+                        if (animation === 'left') {
+                            entry.target.classList.add('slide-left');
+                        } else if (animation === 'right') {
+                            entry.target.classList.add('slide-right');
+                        }
+                        entry.target.classList.add('animated');
+                    }, index * 200);
+                }
+            });
+        }, {
+            threshold: 0.2,
+            rootMargin: '0px 0px -50px 0px'
+        });
+        
+        document.querySelectorAll('.timeline-item').forEach(el => {
+            timelineObserver.observe(el);
+        });
+
+        // ===== PARTICULES FLOTTANTES =====
+        function createFloatingParticles() {
+            const container = document.querySelector('#hero');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'floating-particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 12 + 's';
+                particle.style.animationDuration = (8 + Math.random() * 8) + 's';
+                container.appendChild(particle);
+            }
+        }
+        createFloatingParticles();
+
+        // ===== EFFET DE VAGUE AU CLIC =====
+        document.addEventListener('click', (e) => {
+            const wave = document.createElement('div');
+            wave.className = 'wave-effect';
+            wave.style.left = e.clientX + 'px';
+            wave.style.top = e.clientY + 'px';
+            wave.style.width = '0';
+            wave.style.height = '0';
+            document.body.appendChild(wave);
+            
+            setTimeout(() => {
+                wave.style.width = '300px';
+                wave.style.height = '300px';
+                wave.style.marginLeft = '-150px';
+                wave.style.marginTop = '-150px';
+            }, 10);
+            
+            setTimeout(() => {
+                wave.remove();
+            }, 1000);
+        });
+
+        // ===== ANIMATION DES BARRES DE COMPÉTENCES =====
+        const skillObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const progress = entry.target.querySelector('.skill-progress');
+                    const targetWidth = progress.getAttribute('data-width');
+                    setTimeout(() => {
+                        progress.style.width = targetWidth;
+                    }, 300);
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        document.querySelectorAll('.skill-bar').forEach(bar => {
+            skillObserver.observe(bar);
+        });
+
+        // ===== SMOOTH SCROLL AVEC EFFET =====
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // ===== EFFET TYPEWRITER SUR LE TITRE =====
+        function typeWriter(element, text, speed = 100) {
+            let i = 0;
+            element.innerHTML = '';
+            
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+            type();
+        }
+
+        // Activer l'effet typewriter sur le titre principal
+        window.addEventListener('load', () => {
+            const mainTitle = document.querySelector('#hero h1');
+            if (mainTitle) {
+                const originalText = mainTitle.textContent;
+                typeWriter(mainTitle, originalText, 80);
+            }
+        });
+
+        // ===== EFFET DE MATRICE DANS LE FOND =====
+        function createMatrixRain() {
+            const canvas = document.createElement('canvas');
+            canvas.style.position = 'fixed';
+            canvas.style.top = '0';
+            canvas.style.left = '0';
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+            canvas.style.zIndex = '1';
+            canvas.style.pointerEvents = 'none';
+            canvas.style.opacity = '0.1';
+            document.body.insertBefore(canvas, document.body.firstChild);
+            
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const chars = '01アイウエオカキクケコサシスセソタチツテト';
+            const fontSize = 14;
+            const columns = canvas.width / fontSize;
+            const drops = Array(Math.floor(columns)).fill(1);
+            
+            function draw() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#00ff88';
+                ctx.font = fontSize + 'px monospace';
+                
+                for (let i = 0; i < drops.length; i++) {
+                    const text = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+            
+            setInterval(draw, 33);
+            
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+        createMatrixRain();
+
+        // ===== COMPTEUR ANIMÉ POUR LES STATS =====
+        function animateCounter(element, target, duration = 2000) {
+            const start = 0;
+            const increment = target / (duration / 16);
+            let current = start;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target + '+';
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 16);
+        }
+
+        // Observer pour les compteurs
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !entry.target.classList.contains('counted')) {
+                    entry.target.classList.add('counted');
+                    const target = parseInt(entry.target.getAttribute('data-target'));
+                    animateCounter(entry.target, target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('[data-target]').forEach(el => {
+            counterObserver.observe(el);
+        });
+
+        // ===== NAVIGATION STICKY AVEC EFFET =====
+        let lastScroll = 0;
+        const nav = document.querySelector('nav');
+        
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            
+            if (currentScroll > 100) {
+                nav.style.backdropFilter = 'blur(20px)';
+                nav.style.boxShadow = '0 10px 40px rgba(0, 255, 136, 0.1)';
+            } else {
+                nav.style.backdropFilter = 'blur(10px)';
+                nav.style.boxShadow = 'none';
+            }
+            
+            lastScroll = currentScroll;
+        });
+
+        // ===== EFFET DE GLITCH SUR LE LOGO =====
+        function glitchEffect(element) {
+            const originalText = element.textContent;
+            const glitchChars = '!<>-_\\/[]{}—=+*^?#________';
+            let iterations = 0;
+            
+            const interval = setInterval(() => {
+                element.textContent = originalText
+                    .split('')
+                    .map((char, index) => {
+                        if (index < iterations) {
+                            return originalText[index];
+                        }
+                        return glitchChars[Math.floor(Math.random() * glitchChars.length)];
+                    })
+                    .join('');
+                
+                if (iterations >= originalText.length) {
+                    clearInterval(interval);
+                }
+                iterations += 1/3;
+            }, 30);
+        }
+
+        // Appliquer l'effet de glitch au survol du logo
+        document.querySelectorAll('.gradient-cyber').forEach(el => {
+            el.addEventListener('mouseenter', () => glitchEffect(el));
+        });
+
+        // ===== PERFORMANCE: Réduire les animations sur mobile =====
+        if (window.innerWidth < 768) {
+            document.querySelectorAll('.floating-particle').forEach(p => p.remove());
+        }
+
+        console.log('%c🚀 Portfolio Cyberpunk Loaded! 🚀', 'color: #00ff88; font-size: 20px; font-weight: bold; text-shadow: 0 0 10px #00ff88;');
+    </script>
+
+</body>
+</html>
